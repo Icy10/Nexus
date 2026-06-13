@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 
 type ApplicationType = "internship" | "research" | "new_grad" | "co_op";
 type ApplicationStatus =
+  | "to_apply"
   | "applied"
   | "phone_screen"
   | "interview"
@@ -27,6 +28,7 @@ type InternshipApplication = {
 };
 
 const STATUS_COLORS: Record<ApplicationStatus, string> = {
+  to_apply: "#94a3b8",
   applied: "#60a5fa",
   phone_screen: "#fbbf24",
   interview: "#a78bfa",
@@ -37,6 +39,7 @@ const STATUS_COLORS: Record<ApplicationStatus, string> = {
 };
 
 const STATUS_LABELS: Record<ApplicationStatus, string> = {
+  to_apply: "To Apply",
   applied: "Applied",
   phone_screen: "Phone Screen",
   interview: "Interview",
@@ -62,6 +65,7 @@ const IN_PROGRESS_STATUSES: ApplicationStatus[] = [
 
 const TYPE_OPTIONS: ApplicationType[] = ["internship", "research", "new_grad", "co_op"];
 const STATUS_OPTIONS: ApplicationStatus[] = [
+  "to_apply",
   "applied",
   "phone_screen",
   "interview",
@@ -75,7 +79,7 @@ const EMPTY_FORM = {
   company: "",
   role: "",
   type: "internship" as ApplicationType,
-  status: "applied" as ApplicationStatus,
+  status: "to_apply" as ApplicationStatus,
   applied_date: "",
   notes: "",
   url: "",
@@ -138,7 +142,7 @@ export default function InternshipZone() {
     fetchApplications();
   }
 
-  const total = applications.length;
+  const toApply = applications.filter((app) => app.status === "to_apply").length;
   const inProgress = applications.filter((app) =>
     IN_PROGRESS_STATUSES.includes(app.status)
   ).length;
@@ -158,7 +162,7 @@ export default function InternshipZone() {
       </div>
 
       <div className="mt-4 grid grid-cols-3 gap-3">
-        <SummaryStat label="Total" value={total} />
+        <SummaryStat label="To Apply" value={toApply} />
         <SummaryStat label="In Progress" value={inProgress} />
         <SummaryStat label="Offers" value={offers} />
       </div>
