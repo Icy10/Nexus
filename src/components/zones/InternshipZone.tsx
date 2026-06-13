@@ -115,6 +115,25 @@ export default function InternshipZone() {
     setLoading(false);
   }
 
+  async function handleDelete(application: InternshipApplication) {
+    const confirmed = window.confirm(
+      `Remove ${application.company} — ${application.role} from Nexus?`
+    );
+    if (!confirmed) return;
+
+    const { error } = await supabase
+      .from("internship_applications")
+      .delete()
+      .eq("id", application.id);
+
+    if (error) {
+      setError(error.message);
+      return;
+    }
+
+    fetchApplications();
+  }
+
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setSubmitting(true);
@@ -177,7 +196,7 @@ export default function InternshipZone() {
         {!loading && !error && applications.length > 0 && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {applications.map((app) => (
-              <ApplicationCard key={app.id} application={app} />
+              <ApplicationCard key={app.id} application={app} onDelete={handleDelete} />
             ))}
           </div>
         )}
@@ -209,12 +228,28 @@ function SummaryStat({ label, value }: { label: string; value: number }) {
   );
 }
 
-function ApplicationCard({ application }: { application: InternshipApplication }) {
+function ApplicationCard({
+  application,
+  onDelete,
+}: {
+  application: InternshipApplication;
+  onDelete: (application: InternshipApplication) => void;
+}) {
   const statusColor = STATUS_COLORS[application.status];
 
   return (
-    <div className="rounded-md border border-zinc-800 bg-zinc-950 p-3">
-      <div className="flex items-start justify-between gap-2">
+    <div className="relative rounded-md border border-zinc-800 bg-zinc-950 p-3">
+      {application.status === "to_apply" && (
+        <button
+          type="button"
+          onClick={() => onDelete(application)}
+          aria-label="Delete application"
+          className="absolute right-2 top-2 rounded-md p-1 text-red-400 transition hover:bg-red-500/10 hover:text-red-300"
+        >
+          <TrashIcon />
+        </button>
+      )}
+      <div className="flex items-start justify-between gap-2 pr-6">
         <div>
           <p className="font-medium text-zinc-50">{application.company}</p>
           <p className="text-sm text-zinc-400">{application.role}</p>
@@ -248,6 +283,27 @@ function ApplicationCard({ application }: { application: InternshipApplication }
         </a>
       )}
     </div>
+  );
+}
+
+function TrashIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-4 w-4"
+    >
+      <path d="M3 6h18" />
+      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+      <path d="M10 11v6" />
+      <path d="M14 11v6" />
+    </svg>
   );
 }
 
